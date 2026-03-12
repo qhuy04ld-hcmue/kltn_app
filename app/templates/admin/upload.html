@@ -1,0 +1,106 @@
+{% extends "base_admin.html" %}
+{% block content %}
+
+<h4 class="mb-4">Upload Lesson File</h4>
+
+<div class="card shadow-sm p-3">
+
+  <input type="file" id="file" class="form-control mb-2">
+
+  <input id="class_number" class="form-control mb-2" placeholder="Class (VD: 10)">
+  <input id="subject_code" class="form-control mb-2" placeholder="Subject (VD: TIN)">
+  <input id="topic_order" class="form-control mb-2" placeholder="Topic Order">
+  <input id="lesson_order" class="form-control mb-2" placeholder="Lesson Order">
+
+  <input id="lesson_name" class="form-control mb-2" placeholder="Lesson Name">
+  <textarea id="description" class="form-control mb-3" placeholder="Description"></textarea>
+
+  <button class="btn btn-primary w-100" onclick="uploadFile()">
+    Upload
+  </button>
+
+</div>
+
+
+<!-- RESULT PANEL -->
+
+<div id="resultPanel" class="card mt-4 p-3" style="display:none">
+
+  <h5>Upload Result</h5>
+
+  <p><b>Lesson ID:</b> <span id="lesson_id"></span></p>
+
+  <p><b>File URL:</b></p>
+  <a id="file_url" target="_blank"></a>
+
+  <hr>
+
+  <h6>Extracted Keywords</h6>
+  <div id="keywords" class="text-primary"></div>
+
+  <hr>
+
+  <h6>OCR Text Preview</h6>
+  <pre id="ocr_text" style="max-height:200px;overflow:auto;background:#f5f5f5;padding:10px"></pre>
+
+</div>
+
+
+<script>
+
+async function uploadFile(){
+
+  const file = document.getElementById("file").files[0];
+
+  if(!file){
+    showToast("Select file","error")
+    return
+  }
+
+  const form = new FormData()
+
+  form.append("file", file)
+  form.append("class_number", class_number.value)
+  form.append("subject_code", subject_code.value)
+  form.append("topic_order", topic_order.value)
+  form.append("lesson_order", lesson_order.value)
+  form.append("lesson_name", lesson_name.value)
+  form.append("description", description.value)
+
+  showToast("Uploading...")
+
+  const res = await fetch("/api/upload/",{
+    method:"POST",
+    body:form
+  })
+
+  if(!res.ok){
+    showToast("Upload failed","error")
+    return
+  }
+
+  const data = await res.json()
+
+  showToast("Upload success")
+
+  // show result
+  document.getElementById("resultPanel").style.display="block"
+
+  document.getElementById("lesson_id").innerText = data.lesson_id
+
+  document.getElementById("file_url").href = data.file_url
+  document.getElementById("file_url").innerText = data.file_url
+
+  // keywords
+  document.getElementById("keywords").innerText =
+      data.keywords ? data.keywords.join(", ") : "No keywords"
+
+  // OCR text preview
+  document.getElementById("ocr_text").innerText =
+      data.text_preview ? data.text_preview : "No OCR text"
+
+}
+
+</script>
+
+{% endblock %}

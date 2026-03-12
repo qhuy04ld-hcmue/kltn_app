@@ -1,0 +1,15 @@
+fastapi
+uvicorn
+sqlalchemy
+psycopg2-binary
+neo4j
+pandas
+sentence-transformers
+groq
+google-generativeai
+pdf2image
+minio
+pymongo
+pytesseract
+pillow
+opencv-python
